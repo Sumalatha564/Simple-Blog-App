@@ -7,6 +7,8 @@ function App() {
   const [selectedPost, setSelectedPost] = useState(null);
   const [form, setForm] = useState({ title: '', content: '', author: '' });
   const [editing, setEditing] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+
 
   useEffect(() => {
     fetchPosts();
@@ -17,6 +19,12 @@ function App() {
     const data = await response.json();
     setPosts(data);
   };
+
+  const filteredPosts = posts.filter(post =>
+  post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  post.author.toLowerCase().includes(searchTerm.toLowerCase())
+);
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -71,10 +79,19 @@ function App() {
       {currentView === 'home' && (
         <div className="posts-list">
           <h2>Recent Posts</h2>
+          <input
+  type="text"
+  placeholder="🔍 Search by title or author..."
+  value={searchTerm}
+  onChange={(e) => setSearchTerm(e.target.value)}
+  className="search-bar"
+/>
+
           {posts.length === 0 ? (
             <p className="no-posts">No posts yet. Create your first post!</p>
           ) : (
-            posts.map(post => (
+            filteredPosts.map(post => (
+
               <div key={post.id} className="post-card">
                 <h3 onClick={() => viewPost(post)}>{post.title}</h3>
                 <p className="post-meta">By {post.author} • {new Date(post.created_at).toLocaleDateString()}</p>
